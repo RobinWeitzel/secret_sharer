@@ -26,6 +26,7 @@ const INSTRUCTIONS = [
   '2. Tap the notification to open the website',
   '3. The website will ask you to scan the second QR code',
   '4. Get the other part of this document and scan its QR code',
+  '    If your camera does not bring you back to the website, tap "Scan with this page instead" there',
   '5. Enter the security code shown above when prompted',
   '6. The information will be displayed on the screen',
 ];

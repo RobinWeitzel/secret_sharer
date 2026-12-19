@@ -16,12 +16,11 @@ A secure, client-side web application for sharing confidential information using
 
 Imagine you need to leave important passwords or confidential information with family members for emergencies—like bank account access if you're unavailable or incapacitated. Simply printing passwords on paper creates a significant security risk: anyone who finds it could access your accounts.
 
-Secret Sharer solves this problem by splitting your information into **three** parts:
-- **Part 1**: The encrypted data (QR code on first page)
-- **Part 2**: The base encryption key (QR code on second page)
-- **Part 3**: A security code (printed on both pages)
+Secret Sharer solves this problem by splitting your information across two printed pages:
+- **Part 1**: The encrypted data (QR code)
+- **Part 2**: The encryption key (QR code)
 
-Store the two pages in different physical locations (e.g., one at home, one with family). To decrypt the information, you need **both QR codes AND the security code**. Without all three parts, the information is completely unusable and secure.
+Both pages also show a security code. Store the two pages in different physical locations (e.g., one at home, one with family). Each page on its own is useless: the information can only be read when both pages are brought together. The security code adds protection against digital copies of the QR codes, for example in browser history, which never contain it.
 
 ## How It Works
 
@@ -70,7 +69,8 @@ from browser history.
 These details are also printed in small type on each part, so the information can be recovered even if this website
 is no longer available.
 
-Documents created before format v2 (QR codes with `#data=` and `#key=`) can still be decrypted.
+Documents created before format v2 (QR codes with `#data=` and `#key=`) can still be decrypted. The tests decrypt a
+fixed document in each format, so a change that would make existing printouts unreadable fails the build.
 
 ## Technologies Used
 
@@ -108,7 +108,8 @@ Documents created before format v2 (QR codes with `#data=` and `#key=`) can stil
 - Security code input with validation
 - Clear instructions for non-technical users
 - A mistyped security code can simply be corrected; "Start over" clears the scanned parts
-- Copy-to-clipboard functionality
+- Copy-to-clipboard functionality, with a note about clipboard history
+- "Done" button that removes the information from the screen; it is also removed when leaving the page
 
 ### Generated PDFs
 - Two separate files, one per part
@@ -143,6 +144,9 @@ npm install
 # Start development server
 npm run dev
 
+# Run the tests
+npm test
+
 # Build for production
 npm run build
 
@@ -176,6 +180,7 @@ secret_sharer/
 │   ├── browserCompat.ts     # Browser feature check
 │   ├── notifications.ts     # Toast notifications
 │   ├── dom.ts               # DOM helpers
+│   ├── test/                # Unit tests, including printed-document fixtures
 │   └── style.css            # Global styles
 ├── public/sw.js            # Removes the service worker used by earlier versions
 ├── index.html              # Landing page

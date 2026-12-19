@@ -6,6 +6,7 @@ import { downloadPart, type Part } from '../pdf';
 import { createQRCode, MAX_QR_CODE_BYTES, renderQRCode, type QRCode } from '../qrcode';
 import { encryptedDataLength, encryptSecrets } from '../secrets';
 import { generateSecurityCode } from '../securityCode';
+import { clearExpiredHalves } from '../storage';
 
 interface PrintableDocuments {
   qrCodes: Record<Part, QRCode>;
@@ -23,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initEncryptPage(): void {
+  clearExpiredHalves();
   const secretsInput = element<HTMLTextAreaElement>('secrets');
   secretsInput.addEventListener('input', debounce(() => updateCapacity(secretsInput.value), CAPACITY_DEBOUNCE_MS));
   element('generateBtn').addEventListener('click', () => generate(secretsInput));

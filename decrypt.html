@@ -288,6 +288,23 @@
                     </svg>
                     <span id="copyLabel">Copy to Clipboard</span>
                   </button>
+                  <p class="mt-2 text-sm text-gray-500 text-center">
+                    Copied text can stay in your clipboard history or be synced to other devices. Clear it when you are done.
+                  </p>
+                  <button
+                    type="button"
+                    data-action="hide-secrets"
+                    class="mt-4 w-full bg-gray-200 text-gray-800 px-6 py-3 rounded-md font-medium hover:bg-gray-300 transition-colors"
+                  >
+                    Done - remove the information from this screen
+                  </button>
+                </div>
+              </div>
+
+              <div data-step="cleared" class="hidden">
+                <div class="p-6 bg-gray-50 rounded-lg border-2 border-gray-200 text-center space-y-2">
+                  <h3 class="text-lg font-semibold text-gray-900">The information was removed from this screen</h3>
+                  <p class="text-gray-700">To see it again, scan both QR codes and enter the security code again.</p>
                 </div>
               </div>
 

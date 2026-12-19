@@ -1,6 +1,6 @@
 import { element } from '../dom';
 
-export type Step = 'scan-first' | 'scan-second' | 'enter-code' | 'decrypting' | 'revealed' | 'invalid-link';
+export type Step = 'scan-first' | 'scan-second' | 'enter-code' | 'decrypting' | 'revealed' | 'cleared' | 'invalid-link';
 
 const PROGRESS: Record<Step, number> = {
   'scan-first': 1,
@@ -9,6 +9,7 @@ const PROGRESS: Record<Step, number> = {
   'enter-code': 3,
   decrypting: 3,
   revealed: 4,
+  cleared: 4,
 };
 
 const COPY_LABEL = 'Copy to Clipboard';
@@ -41,6 +42,13 @@ export function showCodeError(message: string | null): void {
 export function showSecrets(secrets: string): void {
   element('secretsDisplay').textContent = secrets;
   showStep('revealed');
+}
+
+export function hideSecrets(): void {
+  const display = element('secretsDisplay');
+  if (!display.textContent) return;
+  display.textContent = '';
+  showStep('cleared');
 }
 
 export function resetCodeInput(): void {

@@ -2,7 +2,7 @@ import { base64ToBytes, bytesToBase64Url } from './encoding';
 import type { Halves } from './secrets';
 
 const STORAGE_KEY = 'secret-sharer-halves';
-const MAX_AGE_MS = 10 * 60 * 1000;
+export const MAX_AGE_MS = 10 * 60 * 1000;
 
 interface StoredHalves {
   data?: string;
@@ -18,19 +18,23 @@ function readStoredHalves(): StoredHalves | null {
   }
 }
 
+const isExpired = ({ savedAt }: StoredHalves): boolean => Date.now() - savedAt >= MAX_AGE_MS;
+
 export function clearHalves(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-export function loadHalves(): Halves {
+export function clearExpiredHalves(): void {
   const stored = readStoredHalves();
-  if (!stored || Date.now() - stored.savedAt > MAX_AGE_MS) {
-    clearHalves();
-    return {};
-  }
+  if (stored === null || isExpired(stored)) clearHalves();
+}
+
+export function loadHalves(): Halves {
+  clearExpiredHalves();
+  const stored = readStoredHalves();
   return {
-    data: stored.data ? base64ToBytes(stored.data) : undefined,
-    key: stored.key ? base64ToBytes(stored.key) : undefined,
+    data: stored?.data ? base64ToBytes(stored.data) : undefined,
+    key: stored?.key ? base64ToBytes(stored.key) : undefined,
   };
 }
 
@@ -41,4 +45,5 @@ export function saveHalves({ data, key }: Halves): void {
     savedAt: Date.now(),
   };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+  setTimeout(clearExpiredHalves, MAX_AGE_MS);
 }
