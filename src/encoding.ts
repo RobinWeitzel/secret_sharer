@@ -1,41 +1,25 @@
-/**
- * Shared encoding utilities for base64 and binary conversions
- */
+export type Bytes = Uint8Array<ArrayBuffer>;
 
-/**
- * Convert ArrayBuffer or Uint8Array to base64 string
- */
-export function arrayBufferToBase64(buffer: ArrayBuffer | Uint8Array): string {
-  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
-  let binary = '';
-  for (let i = 0; i < bytes.byteLength; i++) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary);
+export function bytesToBase64Url(bytes: Bytes): string {
+  const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
-/**
- * Convert base64 string to ArrayBuffer
- */
-export function base64ToArrayBuffer(base64: string): ArrayBuffer {
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes.buffer;
+export function base64ToBytes(base64: string): Bytes {
+  const standard = base64.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = standard.padEnd(Math.ceil(standard.length / 4) * 4, '=');
+  return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
 }
 
-/**
- * Combine Uint8Array chunks into a single Uint8Array
- */
-export function combineChunks(chunks: Uint8Array[]): Uint8Array {
-  const totalLength = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-  const combined = new Uint8Array(totalLength);
-  let offset = 0;
-  for (const chunk of chunks) {
-    combined.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return combined;
+export function concatBytes(...parts: Bytes[]): Bytes {
+  const result = new Uint8Array(parts.reduce((total, part) => total + part.length, 0));
+  parts.reduce((offset, part) => {
+    result.set(part, offset);
+    return offset + part.length;
+  }, 0);
+  return result;
 }
+
+export const textToBytes = (text: string): Bytes => new TextEncoder().encode(text);
+
+export const bytesToText = (bytes: Bytes): string => new TextDecoder().decode(bytes);

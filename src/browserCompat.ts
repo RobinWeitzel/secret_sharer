@@ -1,136 +1,38 @@
-/**
- * Browser compatibility detection for required Web APIs
- */
+const SUPPORTED_BROWSERS = ['Chrome 103+', 'Edge 103+', 'Firefox 113+', 'Safari 16.4+'];
 
-export interface CompatibilityResult {
-  compatible: boolean;
-  missingFeatures: string[];
+function supportsDeflateRaw(): boolean {
+  try {
+    new CompressionStream('deflate-raw');
+    new DecompressionStream('deflate-raw');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-/**
- * Check if all required browser features are supported
- */
-export function checkBrowserCompatibility(): CompatibilityResult {
-  const missingFeatures: string[] = [];
+const REQUIREMENTS: Array<[string, () => boolean]> = [
+  ['Web Crypto API', () => Boolean(window.crypto?.subtle)],
+  ['Compression Streams API', supportsDeflateRaw],
+];
 
-  // Check for Web Crypto API
-  if (!window.crypto || !window.crypto.subtle) {
-    missingFeatures.push('Web Crypto API');
-  }
+const listItems = (items: string[]): string => items.map((item) => `<li>${item}</li>`).join('');
 
-  // Check for CompressionStream (for gzip compression)
-  if (typeof CompressionStream === 'undefined') {
-    missingFeatures.push('CompressionStream API');
-  }
-
-  // Check for DecompressionStream (for gzip decompression)
-  if (typeof DecompressionStream === 'undefined') {
-    missingFeatures.push('DecompressionStream API');
-  }
-
-  // Check for TextEncoder/TextDecoder
-  if (typeof TextEncoder === 'undefined' || typeof TextDecoder === 'undefined') {
-    missingFeatures.push('TextEncoder/TextDecoder');
-  }
-
-  // Check for Service Worker support
-  if (!('serviceWorker' in navigator)) {
-    missingFeatures.push('Service Worker');
-  }
-
-  // Check for Clipboard API (optional, but good to have)
-  if (!navigator.clipboard) {
-    missingFeatures.push('Clipboard API (copying will not work)');
-  }
-
-  return {
-    compatible: missingFeatures.length === 0,
-    missingFeatures,
-  };
-}
-
-/**
- * Show a user-friendly error message for incompatible browsers
- */
-export function showCompatibilityError(missingFeatures: string[]): void {
-  const errorHTML = `
-    <div style="
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(to bottom right, #fee, #fdd);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 20px;
-    ">
-      <div style="
-        background: white;
-        padding: 40px;
-        border-radius: 12px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        max-width: 500px;
-      ">
-        <h1 style="
-          color: #dc2626;
-          margin: 0 0 20px 0;
-          font-size: 24px;
-          font-family: system-ui, -apple-system, sans-serif;
-        ">Browser Not Supported</h1>
-
-        <p style="
-          color: #374151;
-          margin: 0 0 16px 0;
-          font-family: system-ui, -apple-system, sans-serif;
-          line-height: 1.6;
-        ">
-          Your browser doesn't support the following features required by Secret Sharer:
-        </p>
-
-        <ul style="
-          color: #6b7280;
-          margin: 0 0 20px 20px;
-          font-family: system-ui, -apple-system, sans-serif;
-          line-height: 1.8;
-        ">
-          ${missingFeatures.map(feature => `<li>${feature}</li>`).join('')}
-        </ul>
-
-        <p style="
-          color: #374151;
-          margin: 0 0 20px 0;
-          font-family: system-ui, -apple-system, sans-serif;
-          line-height: 1.6;
-        ">
-          Please use one of the following modern browsers:
-        </p>
-
-        <ul style="
-          color: #6b7280;
-          margin: 0 0 20px 20px;
-          font-family: system-ui, -apple-system, sans-serif;
-          line-height: 1.8;
-        ">
-          <li>Chrome 80+</li>
-          <li>Firefox 90+</li>
-          <li>Safari 16.4+</li>
-          <li>Edge 80+</li>
-        </ul>
-
-        <p style="
-          color: #9ca3af;
-          margin: 0;
-          font-size: 14px;
-          font-family: system-ui, -apple-system, sans-serif;
-        ">
-          This application requires modern browser features for secure encryption and compression.
-        </p>
+function showCompatibilityError(missingFeatures: string[]): void {
+  document.body.innerHTML = `
+    <div class="fixed inset-0 flex items-center justify-center p-5 bg-gradient-to-br from-red-50 to-red-100">
+      <div class="bg-white p-10 rounded-xl shadow-md max-w-lg text-gray-700 leading-relaxed">
+        <h1 class="text-2xl font-bold text-red-600 mb-5">Browser Not Supported</h1>
+        <p class="mb-4">Your browser doesn't support the following features required by Secret Sharer:</p>
+        <ul class="list-disc ml-5 mb-5 text-gray-500">${listItems(missingFeatures)}</ul>
+        <p class="mb-4">Please use one of the following browsers:</p>
+        <ul class="list-disc ml-5 mb-5 text-gray-500">${listItems(SUPPORTED_BROWSERS)}</ul>
       </div>
     </div>
   `;
+}
 
-  document.body.innerHTML = errorHTML;
+export function ensureBrowserSupport(): boolean {
+  const missingFeatures = REQUIREMENTS.filter(([, isSupported]) => !isSupported()).map(([name]) => name);
+  if (missingFeatures.length > 0) showCompatibilityError(missingFeatures);
+  return missingFeatures.length === 0;
 }
