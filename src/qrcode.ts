@@ -1,103 +1,54 @@
-/**
- * QR code generation utilities
- */
+import { create, type QRCode } from 'qrcode';
 
-import QRCode from 'qrcode';
-import { getDecryptPageURL } from './utils';
+export type { QRCode };
 
-const QR_CODE_WIDTH_LARGE = 400;
-const QR_CODE_WIDTH_SMALL = 300;
-const QR_CODE_MARGIN_STANDARD = 2;
-const QR_CODE_MARGIN_COMPACT = 1;
-const QR_ERROR_CORRECTION_LEVEL = 'M' as const;
+export const QUIET_ZONE_MODULES = 4;
+export const MAX_QR_CODE_BYTES = 1663;
 
-export interface QRCodePair {
-  dataQR: string;
-  keyQR: string;
+const ERROR_CORRECTION_LEVEL = 'Q';
+const PREVIEW_PIXELS_PER_MODULE = 4;
+
+export interface ModuleRun {
+  row: number;
+  column: number;
+  length: number;
 }
 
-export interface QRCodeSet {
-  dataQR: string;
-  keyQR: string;
-  dataOnlyQR: string;
-  keyOnlyQR: string;
+export const createQRCode = (text: string): QRCode => create(text, { errorCorrectionLevel: ERROR_CORRECTION_LEVEL });
+
+export const totalModules = (qrCode: QRCode): number => qrCode.modules.size + 2 * QUIET_ZONE_MODULES;
+
+export function darkModuleRuns({ modules }: QRCode): ModuleRun[] {
+  const runs: ModuleRun[] = [];
+  for (let row = 0; row < modules.size; row++) {
+    let start = -1;
+    for (let column = 0; column <= modules.size; column++) {
+      const dark = column < modules.size && Boolean(modules.get(row, column));
+      if (dark && start < 0) start = column;
+      if (!dark && start >= 0) {
+        runs.push({ row, column: start, length: column - start });
+        start = -1;
+      }
+    }
+  }
+  return runs;
 }
 
-/**
- * Generate QR codes for encrypted data and decryption key
- * Returns data URLs for both QR codes
- */
-export async function generateQRCodes(
-  encryptedData: string,
-  encryptionKey: string
-): Promise<QRCodePair> {
-  const decryptURL = getDecryptPageURL();
+export function renderQRCode(container: HTMLElement, qrCode: QRCode, label: string): void {
+  const scale = PREVIEW_PIXELS_PER_MODULE;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = totalModules(qrCode) * scale;
+  canvas.className = 'w-full h-auto [image-rendering:pixelated]';
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', label);
 
-  // Build URLs with URI fragments
-  const dataURL = `${decryptURL}#data=${encodeURIComponent(encryptedData)}`;
-  const keyURL = `${decryptURL}#key=${encodeURIComponent(encryptionKey)}`;
-
-  // Generate QR codes as data URLs
-  const dataQR = await QRCode.toDataURL(dataURL, {
-    errorCorrectionLevel: QR_ERROR_CORRECTION_LEVEL,
-    width: QR_CODE_WIDTH_LARGE,
-    margin: QR_CODE_MARGIN_STANDARD,
-  });
-
-  const keyQR = await QRCode.toDataURL(keyURL, {
-    errorCorrectionLevel: QR_ERROR_CORRECTION_LEVEL,
-    width: QR_CODE_WIDTH_LARGE,
-    margin: QR_CODE_MARGIN_STANDARD,
-  });
-
-  return { dataQR, keyQR };
-}
-
-/**
- * Generate complete QR code set including data-only versions for fallback
- */
-export async function generateQRCodeSet(
-  encryptedData: string,
-  encryptionKey: string
-): Promise<QRCodeSet> {
-  const decryptURL = getDecryptPageURL();
-
-  // Build URLs with URI fragments
-  const dataURL = `${decryptURL}#data=${encodeURIComponent(encryptedData)}`;
-  const keyURL = `${decryptURL}#key=${encodeURIComponent(encryptionKey)}`;
-
-  // Generate QR codes with URLs
-  const dataQR = await QRCode.toDataURL(dataURL, {
-    errorCorrectionLevel: QR_ERROR_CORRECTION_LEVEL,
-    width: QR_CODE_WIDTH_LARGE,
-    margin: QR_CODE_MARGIN_STANDARD,
-  });
-
-  const keyQR = await QRCode.toDataURL(keyURL, {
-    errorCorrectionLevel: QR_ERROR_CORRECTION_LEVEL,
-    width: QR_CODE_WIDTH_LARGE,
-    margin: QR_CODE_MARGIN_STANDARD,
-  });
-
-  // Generate data-only QR codes (without URLs) for fallback
-  const dataOnlyQR = await QRCode.toDataURL(encryptedData, {
-    errorCorrectionLevel: QR_ERROR_CORRECTION_LEVEL,
-    width: QR_CODE_WIDTH_SMALL,
-    margin: QR_CODE_MARGIN_COMPACT,
-  });
-
-  const keyOnlyQR = await QRCode.toDataURL(encryptionKey, {
-    errorCorrectionLevel: QR_ERROR_CORRECTION_LEVEL,
-    width: QR_CODE_WIDTH_SMALL,
-    margin: QR_CODE_MARGIN_COMPACT,
-  });
-
-  return { dataQR, keyQR, dataOnlyQR, keyOnlyQR };
-}
-
-/**
- * Render a QR code to a container element
- */
-export function renderQRCode(container: HTMLElement, dataURL: string): void {
-  container.innerHTML = `<img src="${dataURL}" alt="QR Code" class="w-full h-auto" />`;
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = '#000';
+  for (const { row, column, length } of darkModuleRuns(qrCode)) {
+    context.fillRect((column + QUIET_ZONE_MODULES) * scale, (row + QUIET_ZONE_MODULES) * scale, length * scale, scale);
+  }
+  container.replaceChildren(canvas);
 }

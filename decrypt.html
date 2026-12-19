@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self';" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; font-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self';" />
     <title>Decrypt Secrets - Secret Sharer</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -19,7 +19,7 @@
                 </svg>
                 <h1 class="text-lg sm:text-2xl font-bold text-gray-900 whitespace-nowrap">Secret Sharer</h1>
               </div>
-              <nav class="flex space-x-1 sm:space-x-4">
+              <nav data-online-only class="flex space-x-1 sm:space-x-4">
                 <a href="./index.html" class="text-gray-700 hover:bg-gray-100 px-2 sm:px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors">
                   Home
                 </a>
@@ -36,55 +36,54 @@
 
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div class="max-w-4xl mx-auto">
-            <!-- Progress Indicator -->
-            <div class="mb-8">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center flex-1">
-                  <div id="step1" class="flex items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-600 text-white font-bold">
-                      1
-                    </div>
-                    <div class="ml-3 hidden sm:block">
-                      <p class="text-sm font-medium text-gray-900">Scan First QR Code</p>
-                    </div>
-                  </div>
-                  <div id="progress1" class="flex-1 h-1 mx-4 bg-gray-200">
-                    <div class="h-full bg-blue-600 transition-all duration-500" style="width: 0%"></div>
-                  </div>
-                </div>
-                <div class="flex items-center flex-1">
-                  <div id="step2" class="flex items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-300 text-gray-600 font-bold">
-                      2
-                    </div>
-                    <div class="ml-3 hidden sm:block">
-                      <p class="text-sm font-medium text-gray-500">Scan Second QR Code</p>
-                    </div>
-                  </div>
-                  <div id="progress2" class="flex-1 h-1 mx-4 bg-gray-200">
-                    <div class="h-full bg-blue-600 transition-all duration-500" style="width: 0%"></div>
-                  </div>
-                </div>
-                <div id="step3" class="flex items-center">
-                  <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-300 text-gray-600 font-bold">
-                    3
-                  </div>
-                  <div class="ml-3 hidden sm:block">
-                    <p class="text-sm font-medium text-gray-500">View Secrets</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ol class="mb-8 flex items-center">
+              <li data-progress="1" data-state="active" class="group flex items-center">
+                <span class="flex items-center justify-center w-10 h-10 rounded-full font-bold bg-gray-300 text-gray-600 group-data-[state=active]:bg-blue-600 group-data-[state=active]:text-white group-data-[state=complete]:bg-green-600 group-data-[state=complete]:text-white">1</span>
+                <span class="ml-3 hidden sm:block text-sm font-medium text-gray-500 group-data-[state=active]:text-gray-900 group-data-[state=complete]:text-gray-900">Scan First QR Code</span>
+              </li>
+              <li data-progress="1" data-state="pending" aria-hidden="true" class="group flex-1 h-1 mx-4 bg-gray-200">
+                <div class="h-full w-0 bg-green-600 transition-all duration-500 group-data-[state=complete]:w-full"></div>
+              </li>
+              <li data-progress="2" data-state="pending" class="group flex items-center">
+                <span class="flex items-center justify-center w-10 h-10 rounded-full font-bold bg-gray-300 text-gray-600 group-data-[state=active]:bg-blue-600 group-data-[state=active]:text-white group-data-[state=complete]:bg-green-600 group-data-[state=complete]:text-white">2</span>
+                <span class="ml-3 hidden sm:block text-sm font-medium text-gray-500 group-data-[state=active]:text-gray-900 group-data-[state=complete]:text-gray-900">Scan Second QR Code</span>
+              </li>
+              <li data-progress="2" data-state="pending" aria-hidden="true" class="group flex-1 h-1 mx-4 bg-gray-200">
+                <div class="h-full w-0 bg-green-600 transition-all duration-500 group-data-[state=complete]:w-full"></div>
+              </li>
+              <li data-progress="3" data-state="pending" class="group flex items-center">
+                <span class="flex items-center justify-center w-10 h-10 rounded-full font-bold bg-gray-300 text-gray-600 group-data-[state=active]:bg-blue-600 group-data-[state=active]:text-white group-data-[state=complete]:bg-green-600 group-data-[state=complete]:text-white">3</span>
+                <span class="ml-3 hidden sm:block text-sm font-medium text-gray-500 group-data-[state=active]:text-gray-900 group-data-[state=complete]:text-gray-900">View Secrets</span>
+              </li>
+            </ol>
 
-            <!-- Main Content Card -->
             <div class="bg-white rounded-lg shadow-md p-8">
               <h2 class="text-3xl font-bold text-gray-900 mb-2">Access Confidential Information</h2>
               <p class="text-gray-600 mb-8">
                 Follow the steps below to reveal the information. Both QR codes are required.
               </p>
 
-              <!-- Step 1: Scan First QR Code -->
-              <div id="step1Content" class="space-y-6">
+              <div data-offline-only class="hidden mb-6 p-4 bg-amber-50 border-2 border-amber-200 rounded-lg text-amber-900">
+                <p class="font-semibold">You are using the offline copy of Secret Sharer.</p>
+                <p class="mt-1">Scan each QR code with the button below, or paste the link a QR code contains.</p>
+              </div>
+
+              <div id="scanner" class="hidden space-y-4">
+                <div class="relative overflow-hidden rounded-lg bg-black">
+                  <video id="scannerVideo" class="w-full max-h-[60vh] object-cover" playsinline muted></video>
+                  <div aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto h-2/3 aspect-square rounded-lg border-4 border-white/80 shadow-[0_0_0_9999px_rgb(0_0_0/0.45)]"></div>
+                </div>
+                <p id="scannerStatus" aria-live="polite" class="text-center text-gray-700"></p>
+                <button
+                  type="button"
+                  data-action="cancel-scan"
+                  class="w-full bg-gray-200 text-gray-800 px-6 py-3 rounded-md font-medium hover:bg-gray-300 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+
+              <div data-step="scan-first" class="space-y-6">
                 <div class="p-6 bg-blue-50 rounded-lg border-2 border-blue-200">
                   <div class="flex items-start space-x-4 mb-4">
                     <div class="flex-shrink-0">
@@ -97,14 +96,48 @@
                       <p class="text-blue-800">Scan one of the two QR codes to begin. It doesn't matter which one you scan first.</p>
                     </div>
                   </div>
-                  <ol class="list-decimal list-inside space-y-2 text-blue-900 ml-16">
+                  <ol data-online-only class="list-decimal list-inside space-y-2 text-blue-900 ml-16">
                     <li>Open your phone camera and point it at the QR code</li>
                     <li>Tap the notification to open the website</li>
                     <li>The website will load with the first piece of data</li>
                   </ol>
                 </div>
 
-                <!-- Visual Illustration -->
+                <div data-scan-option class="space-y-2">
+                  <button
+                    type="button"
+                    data-action="scan"
+                    class="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition-colors"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Scan with this page instead
+                  </button>
+                  <p data-online-only class="text-sm text-gray-500 text-center">Use this if your camera app doesn't open this website.</p>
+                </div>
+
+                <details class="text-sm text-gray-600">
+                  <summary class="cursor-pointer text-center underline hover:text-gray-900">Paste a link instead</summary>
+                  <form data-link-form class="mt-3 flex gap-2">
+                    <input
+                      type="text"
+                      name="link"
+                      aria-label="Link from a QR code"
+                      placeholder="https://.../decrypt.html#..."
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      class="flex-1 min-w-0 px-3 py-2 border-2 border-gray-300 rounded-md font-mono text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md font-medium hover:bg-indigo-700 transition-colors">
+                      Use link
+                    </button>
+                  </form>
+                </details>
+
                 <div class="flex justify-center py-4">
                   <div class="text-center">
                     <svg class="w-32 h-32 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -116,8 +149,7 @@
                 </div>
               </div>
 
-              <!-- Step 2: Scan Second QR Code -->
-              <div id="step2Content" class="hidden space-y-6">
+              <div data-step="scan-second" class="hidden space-y-6">
                 <div class="p-6 bg-green-50 rounded-lg border-2 border-green-200">
                   <div class="flex items-start space-x-4">
                     <div class="flex-shrink-0">
@@ -127,7 +159,7 @@
                     </div>
                     <div class="flex-1">
                       <h3 class="text-xl font-semibold text-green-900 mb-2">First QR Code Scanned!</h3>
-                      <p id="step2Message" class="text-green-800"></p>
+                      <p class="text-green-800">Now scan the QR code on the other part of the document.</p>
                     </div>
                   </div>
                 </div>
@@ -141,10 +173,10 @@
                     </div>
                     <div class="flex-1">
                       <h3 class="text-xl font-semibold text-blue-900 mb-2">Scan the Second QR Code</h3>
-                      <p id="step2Instruction" class="text-blue-800"></p>
+                      <p class="text-blue-800">It doesn't matter which part you scanned first.</p>
                     </div>
                   </div>
-                  <ol class="list-decimal list-inside space-y-2 text-blue-900 ml-16">
+                  <ol data-online-only class="list-decimal list-inside space-y-2 text-blue-900 ml-16">
                     <li>Get the other part of the document and locate its QR code</li>
                     <li>Open your phone camera again</li>
                     <li>Point it at the second QR code</li>
@@ -152,7 +184,41 @@
                   </ol>
                 </div>
 
-                <!-- Visual Illustration -->
+                <div data-scan-option class="space-y-2">
+                  <button
+                    type="button"
+                    data-action="scan"
+                    class="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition-colors"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Scan with this page instead
+                  </button>
+                  <p data-online-only class="text-sm text-gray-500 text-center">Use this if scanning with your camera app doesn't bring you back to this page.</p>
+                </div>
+
+                <details class="text-sm text-gray-600">
+                  <summary class="cursor-pointer text-center underline hover:text-gray-900">Paste a link instead</summary>
+                  <form data-link-form class="mt-3 flex gap-2">
+                    <input
+                      type="text"
+                      name="link"
+                      aria-label="Link from a QR code"
+                      placeholder="https://.../decrypt.html#..."
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      spellcheck="false"
+                      class="flex-1 min-w-0 px-3 py-2 border-2 border-gray-300 rounded-md font-mono text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                    />
+                    <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-md font-medium hover:bg-indigo-700 transition-colors">
+                      Use link
+                    </button>
+                  </form>
+                </details>
+
                 <div class="flex justify-center py-4">
                   <div class="flex items-center space-x-8">
                     <div class="text-center">
@@ -178,8 +244,7 @@
                 </div>
               </div>
 
-              <!-- Step 3: Enter Security Code -->
-              <div id="step3Content" class="hidden space-y-6">
+              <div data-step="enter-code" class="hidden space-y-6">
                 <div class="p-6 bg-green-50 rounded-lg border-2 border-green-200 mb-6">
                   <div class="flex items-start space-x-4">
                     <div class="flex-shrink-0">
@@ -198,7 +263,7 @@
                   <h3 class="text-xl font-semibold text-gray-900 mb-4 text-center">Enter Security Code</h3>
                   <p class="text-gray-700 mb-4 text-center">The security code is printed on both documents (not in the QR codes)</p>
 
-                  <div class="max-w-md mx-auto">
+                  <form id="decryptForm" class="max-w-md mx-auto" novalidate>
                     <label for="securityCodeInput" class="block text-sm font-medium text-gray-700 mb-2">
                       Security Code (8 characters)
                     </label>
@@ -206,21 +271,28 @@
                       type="text"
                       id="securityCodeInput"
                       maxlength="8"
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="off"
+                      spellcheck="false"
                       class="w-full px-4 py-3 border-2 border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 font-mono text-lg text-center tracking-wider"
                       placeholder="Enter code"
                     />
+                    <p id="codeError" role="alert" class="hidden mt-3 text-sm text-red-700"></p>
                     <button
-                      id="decryptBtn"
+                      type="submit"
                       class="w-full mt-4 bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition-colors"
                     >
                       Decrypt Secrets
                     </button>
-                  </div>
+                    <button type="button" data-action="start-over" class="w-full mt-3 text-sm text-gray-600 underline hover:text-gray-900">
+                      Scanned the wrong document? Start over
+                    </button>
+                  </form>
                 </div>
               </div>
 
-              <!-- Step 4: Decrypting Progress -->
-              <div id="step4Content" class="hidden space-y-6">
+              <div data-step="decrypting" class="hidden space-y-6">
                 <div class="flex items-start space-x-4 p-6 bg-purple-50 rounded-lg border-2 border-purple-200">
                   <div class="flex-shrink-0">
                     <svg class="w-12 h-12 text-purple-600 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -234,8 +306,7 @@
                 </div>
               </div>
 
-              <!-- Step 4: Decrypted Secrets Display -->
-              <div id="secretsContainer" class="hidden space-y-6">
+              <div data-step="revealed" class="hidden space-y-6">
                 <div class="flex items-start space-x-4 p-6 bg-green-50 rounded-lg border-2 border-green-200">
                   <div class="flex-shrink-0">
                     <svg class="w-12 h-12 text-green-600" fill="currentColor" viewBox="0 0 20 20">
@@ -260,13 +331,29 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
                     </svg>
-                    Copy to Clipboard
+                    <span id="copyLabel">Copy to Clipboard</span>
+                  </button>
+                  <p class="mt-2 text-sm text-gray-500 text-center">
+                    Copied text can stay in your clipboard history or be synced to other devices. Clear it when you are done.
+                  </p>
+                  <button
+                    type="button"
+                    data-action="hide-secrets"
+                    class="mt-4 w-full bg-gray-200 text-gray-800 px-6 py-3 rounded-md font-medium hover:bg-gray-300 transition-colors"
+                  >
+                    Done - remove the information from this screen
                   </button>
                 </div>
               </div>
 
-              <!-- Error Display -->
-              <div id="errorContainer" class="hidden">
+              <div data-step="cleared" class="hidden">
+                <div class="p-6 bg-gray-50 rounded-lg border-2 border-gray-200 text-center space-y-2">
+                  <h3 class="text-lg font-semibold text-gray-900">The information was removed from this screen</h3>
+                  <p class="text-gray-700">To see it again, scan both QR codes and enter the security code again.</p>
+                </div>
+              </div>
+
+              <div data-step="invalid-link" class="hidden">
                 <div class="flex items-start space-x-4 p-6 bg-red-50 rounded-lg border-2 border-red-200">
                   <div class="flex-shrink-0">
                     <svg class="w-12 h-12 text-red-600" fill="currentColor" viewBox="0 0 20 20">
@@ -274,8 +361,11 @@
                     </svg>
                   </div>
                   <div class="flex-1">
-                    <h3 class="text-lg font-semibold text-red-900 mb-2">Decryption Error</h3>
-                    <p id="errorMessage" class="text-red-800"></p>
+                    <h3 class="text-lg font-semibold text-red-900 mb-2">This QR code could not be read</h3>
+                    <p class="text-red-800">The link from the QR code seems to be incomplete or damaged. Please scan it again and hold the camera steady.</p>
+                    <button type="button" data-action="start-over" class="mt-4 bg-red-600 text-white px-4 py-2 rounded-md font-medium hover:bg-red-700 transition-colors">
+                      Start over
+                    </button>
                   </div>
                 </div>
               </div>

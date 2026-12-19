@@ -1,63 +1,14 @@
-/**
- * Compression utilities using the Compression Streams API
- * This helps reduce the size of data before encryption to minimize QR code payload
- */
+import type { Bytes } from './encoding';
 
-import { arrayBufferToBase64, base64ToArrayBuffer, combineChunks } from './encoding';
-
-/**
- * Compress a string using gzip
- */
-export async function compress(data: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const encoded = encoder.encode(data);
-
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(encoded);
-      controller.close();
-    },
-  });
-
-  const compressedStream = stream.pipeThrough(new CompressionStream('gzip'));
-  const chunks = await readStreamChunks(compressedStream);
-  const combined = combineChunks(chunks);
-
-  return arrayBufferToBase64(combined);
+async function transform(bytes: Bytes, stream: CompressionStream | DecompressionStream): Promise<Bytes> {
+  const output = new Blob([bytes]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(output).arrayBuffer());
 }
 
-/**
- * Decompress a gzip-compressed base64 string
- */
-export async function decompress(compressedBase64: string): Promise<string> {
-  const compressed = base64ToArrayBuffer(compressedBase64);
-
-  const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(new Uint8Array(compressed));
-      controller.close();
-    },
-  });
-
-  const decompressedStream = stream.pipeThrough(new DecompressionStream('gzip'));
-  const chunks = await readStreamChunks(decompressedStream);
-  const combined = combineChunks(chunks);
-
-  return new TextDecoder().decode(combined);
+export function compress(bytes: Bytes, format: CompressionFormat = 'deflate-raw'): Promise<Bytes> {
+  return transform(bytes, new CompressionStream(format));
 }
 
-/**
- * Read all chunks from a readable stream
- */
-async function readStreamChunks(stream: ReadableStream<Uint8Array>): Promise<Uint8Array[]> {
-  const chunks: Uint8Array[] = [];
-  const reader = stream.getReader();
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-  }
-
-  return chunks;
+export function decompress(bytes: Bytes, format: CompressionFormat = 'deflate-raw'): Promise<Bytes> {
+  return transform(bytes, new DecompressionStream(format));
 }
