@@ -8,7 +8,7 @@ const IV_LENGTH = 12;
 const ITERATIONS = 100_000;
 
 export async function openLegacy(sealed: Bytes, baseKey: Bytes, code: string): Promise<string> {
-  const bits = await pbkdf2(code, baseKey, ITERATIONS);
+  const bits = await pbkdf2(code, baseKey, ITERATIONS, 'SHA-256', 256);
   const key = await crypto.subtle.importKey('raw', bits, 'AES-GCM', false, ['decrypt']);
   const plaintext = await crypto.subtle.decrypt(
     { name: 'AES-GCM', iv: sealed.subarray(0, IV_LENGTH) },

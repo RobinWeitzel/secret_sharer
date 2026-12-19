@@ -1,5 +1,5 @@
 import { compress, decompress } from './compression';
-import { BASE_KEY_LENGTH, FORMAT_VERSION, open, randomBytes, seal, sealedLength } from './crypto';
+import { BASE_KEY_LENGTH, findFormat, open, randomBytes, seal, sealedLength } from './crypto';
 import { bytesToText, textToBytes, type Bytes } from './encoding';
 import { LEGACY_VERSION, openLegacy } from './legacyCrypto';
 
@@ -24,10 +24,11 @@ export async function encryptSecrets(secrets: string, code: string): Promise<Com
 }
 
 export async function decryptSecrets({ data, key }: CompleteHalves, code: string): Promise<string> {
-  const [version, body] = [data[0], data.subarray(1)];
-  if (version === LEGACY_VERSION) return openLegacy(body, key, code);
-  if (version === FORMAT_VERSION) return bytesToText(await decompress(await open(data, key, code)));
-  throw new Error(`Unsupported format version ${version}`);
+  const version = data[0];
+  if (version === LEGACY_VERSION) return openLegacy(data.subarray(1), key, code);
+  const format = findFormat(version);
+  if (!format) throw new Error(`Unsupported format version ${version}`);
+  return bytesToText(await decompress(await open(format, data, key, code)));
 }
 
 export async function encryptedDataLength(secrets: string): Promise<number> {

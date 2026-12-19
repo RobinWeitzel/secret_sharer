@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { BASE_KEY_LENGTH, FORMAT_VERSION, HKDF_INFO, IV_LENGTH, PBKDF2_ITERATIONS, SALT_LENGTH } from './crypto';
+import { BASE_KEY_LENGTH, CURRENT_FORMAT, IV_LENGTH, SALT_LENGTH, TAG_LENGTH } from './crypto';
 import { darkModuleRuns, QUIET_ZONE_MODULES, totalModules, type QRCode } from './qrcode';
 
 export type Part = 1 | 2;
@@ -31,13 +31,19 @@ const INSTRUCTIONS = [
   '6. The information will be displayed on the screen',
 ];
 
-const recoveryDetails = (): string =>
-  `Recovery details (format v${FORMAT_VERSION}), in case the website is unavailable: Part 1 links to ...#d=<data>, ` +
-  `Part 2 to ...#k=<key>, both base64url without padding. key: ${BASE_KEY_LENGTH} random bytes. ` +
-  `data: version byte 0x0${FORMAT_VERSION} | ${SALT_LENGTH}-byte salt | ${IV_LENGTH}-byte IV | AES-256-GCM ciphertext with ` +
-  `16-byte tag; version byte and salt are the additional authenticated data. AES key = HKDF-SHA256(input key material = key, ` +
-  `salt = PBKDF2-HMAC-SHA256(security code as UTF-8, salt, ${PBKDF2_ITERATIONS} iterations, 32 bytes), ` +
-  `info = "${HKDF_INFO}"). The decrypted bytes are raw DEFLATE-compressed UTF-8 text. Source code: ${SOURCE_CODE_URL}`;
+function recoveryDetails(): string {
+  const { version, hash, iterations, stretchedCodeBits, info } = CURRENT_FORMAT;
+  const hashName = hash.replace('-', '');
+  return (
+    `Recovery details (format v${version}), in case the website is unavailable: Part 1 links to ...#d=<data>, ` +
+    `Part 2 to ...#k=<key>, both base64url without padding. key: ${BASE_KEY_LENGTH} random bytes. ` +
+    `data: version byte 0x0${version} | ${SALT_LENGTH}-byte salt | ${IV_LENGTH}-byte IV | AES-256-GCM ciphertext with ` +
+    `${TAG_LENGTH}-byte tag; version byte and salt are the additional authenticated data. ` +
+    `AES key = HKDF-${hashName}(input key material = key, salt = PBKDF2-HMAC-${hashName}(security code as UTF-8, salt, ` +
+    `${iterations} iterations, ${stretchedCodeBits / 8} bytes), info = "${info}"). ` +
+    `The decrypted bytes are raw DEFLATE-compressed UTF-8 text. Source code: ${SOURCE_CODE_URL}`
+  );
+}
 
 const pageWidth = (pdf: jsPDF): number => pdf.internal.pageSize.getWidth();
 

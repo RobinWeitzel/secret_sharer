@@ -1,3 +1,10 @@
+export const PRINTED_V3_DOCUMENT = {
+    plaintext: "Bank: DE89 3704 0044 0532 0130 00\nPIN: 4711\nGrüße 🔐 c0rrect+horse/battery=staple",
+    code: "bQLEL$M8",
+    data: "A6o4aUjx8gjZMmZk7o1EH3q8TpgueFRUlsvqtoZy8dQGaAI7A1o8v3vcThCrtNdYn2zRHlsEw3oXqhx7TqmZOmP1R9lHyz_oYXVoIv2JZTb8Qpwxm-QB-uXa8k_nv4wAU9vVJXBGsNIb5MCo9CbTBnYbbjnKH3PsmVkZ4ijZKYoxhYXL4w",
+    key: "pvxPmD3PNadh1SSVMlqFW2BLpt70SU7cJGcbx3phgJ4",
+  };
+
 export const PRINTED_V2_DOCUMENT = {
     plaintext: "Bank: DE89 3704 0044 0532 0130 00\nPIN: 4711\nGrüße 🔐 c0rrect+horse/battery=staple",
     code: "4LuYdEE%",

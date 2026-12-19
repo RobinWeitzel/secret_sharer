@@ -46,7 +46,8 @@ The website is completely static with no backend, making it transparent and trus
 
 - **AES-256-GCM encryption**: Industry-standard authenticated symmetric encryption
 - **Split storage**: Neither QR code alone reveals anything
-- **Key derivation**: The security code is stretched with PBKDF2 (600,000 iterations) and combined with the random key using HKDF
+- **Key derivation**: The security code is stretched with PBKDF2-HMAC-SHA512 (600,000 iterations) and combined with the random key using HKDF-SHA512
+- **Quantum-resistant by design**: Only symmetric cryptography is used, with the algorithms of the NSA's CNSA 2.0 suite (AES-256, SHA-512); there is no RSA or elliptic-curve cryptography to break
 - **Client-side processing**: Your data never leaves your device
 - **Compression**: Data is compressed before encryption to keep QR codes small
 - **No traces in the address bar**: The scanned data is removed from the URL as soon as it has been read
@@ -56,12 +57,12 @@ Note that the security code is printed on both parts, so it does not protect aga
 split itself does. The security code protects against someone who gets hold of both QR codes digitally, for example
 from browser history.
 
-### Technical Details (format v2)
+### Technical Details (format v3)
 
 - **QR code 1**: `.../decrypt.html#d=<data>`, **QR code 2**: `.../decrypt.html#k=<key>`, both base64url without padding
 - **key**: 32 random bytes
-- **data**: version byte `0x02` | 16-byte salt | 12-byte IV | AES-256-GCM ciphertext and 16-byte tag; the version byte and salt are authenticated as additional data
-- **Encryption key**: `HKDF-SHA256(ikm = key, salt = PBKDF2-HMAC-SHA256(security code, salt, 600000 iterations, 32 bytes), info = "secret-sharer/v2")`
+- **data**: version byte `0x03` | 16-byte salt | 12-byte IV | AES-256-GCM ciphertext and 16-byte tag; the version byte and salt are authenticated as additional data
+- **Encryption key**: `HKDF-SHA512(ikm = key, salt = PBKDF2-HMAC-SHA512(security code, salt, 600000 iterations, 64 bytes), info = "secret-sharer/v3")`
 - **Plaintext**: raw DEFLATE-compressed UTF-8 text
 - **Security code**: 8 random characters with at least one uppercase letter, lowercase letter, digit and symbol; look-alike characters (`0 O o 1 I l`) are not used
 - **Error correction**: QR codes use level Q (25% of the code can be damaged)
@@ -69,8 +70,12 @@ from browser history.
 These details are also printed in small type on each part, so the information can be recovered even if this website
 is no longer available.
 
-Documents created before format v2 (QR codes with `#data=` and `#key=`) can still be decrypted. The tests decrypt a
-fixed document in each format, so a change that would make existing printouts unreadable fails the build.
+Older documents can still be decrypted:
+- **Format v2** (version byte `0x02`) uses SHA-256 instead of SHA-512, with a 32-byte PBKDF2 output and `info = "secret-sharer/v2"`
+- **Before format v2**: QR codes with `#data=` and `#key=`
+
+The tests decrypt a fixed document in each format, so a change that would make existing printouts unreadable fails the
+build.
 
 ## Technologies Used
 
@@ -167,7 +172,7 @@ secret_sharer/
 │   │   ├── decryptView.ts   # Decryption page step display
 │   │   └── encrypt.ts       # Encryption page logic
 │   ├── secrets.ts           # Encrypting and decrypting secrets (format dispatch)
-│   ├── crypto.ts            # AES-GCM, PBKDF2 and HKDF (format v2)
+│   ├── crypto.ts            # AES-GCM, PBKDF2 and HKDF (formats v2 and v3)
 │   ├── legacyCrypto.ts      # Decryption of documents created before format v2
 │   ├── securityCode.ts      # Security code generation
 │   ├── compression.ts       # Compression/decompression
