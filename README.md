@@ -38,30 +38,39 @@ Store the two pages in different physical locations (e.g., one at home, one with
 - **Client-side only**: All encryption/decryption happens in your browser—no data is ever sent to a server
 - **Split architecture**: One QR code contains the encrypted data, the other contains a base encryption key
 - **Security code**: An 8-character code (with uppercase, lowercase, numbers, and symbols) is combined with the base key to derive the final encryption key
-- **Service Worker**: Temporarily stores scanned data during the two-step scanning process
-- **Automatic cleanup**: All stored data is cleared after successful decryption or errors
+- **Temporary storage**: The first scanned half is kept in the browser's local storage for up to 10 minutes, so the second scan can open in a new tab
+- **Automatic cleanup**: Stored data is cleared after successful decryption, on "Start over" and when it expires
 
 The website is completely static with no backend, making it transparent and trustworthy.
 
 ## Security Features
 
-- **AES-256-GCM encryption**: Industry-standard symmetric encryption
-- **Three-layer security**: Requires both QR codes AND the security code
-- **Key derivation**: The security code is cryptographically combined with the base key using SHA-256
+- **AES-256-GCM encryption**: Industry-standard authenticated symmetric encryption
+- **Split storage**: Neither QR code alone reveals anything
+- **Key derivation**: The security code is stretched with PBKDF2 (600,000 iterations) and combined with the random key using HKDF
 - **Client-side processing**: Your data never leaves your device
-- **Compression**: Data is compressed before encryption to minimize QR code size
-- **Split storage**: Each QR code alone reveals nothing without the other parts
+- **Compression**: Data is compressed before encryption to keep QR codes small
+- **No traces in the address bar**: The scanned data is removed from the URL as soon as it has been read
 - **Automatic cleanup**: Temporary data is cleared after use
 
-### Technical Details
+Note that the security code is printed on both parts, so it does not protect against someone who finds one part: the
+split itself does. The security code protects against someone who gets hold of both QR codes digitally, for example
+from browser history.
 
-- **Encryption**: AES-256-GCM with random IV (first 12 bytes)
-- **Key Derivation**: SHA-256(base_key + security_code) to derive the final encryption key
-- **Security Code**: 8 random characters (uppercase, lowercase, numbers, special characters)
-- **Compression**: gzip compression before encryption
-- **Encoding**: Base64 encoding for QR code compatibility
-- **QR Codes**: One contains encrypted data, the other contains the base encryption key
-- **Printed Code**: The security code is printed on both pages (not in QR codes)
+### Technical Details (format v2)
+
+- **QR code 1**: `.../decrypt.html#d=<data>`, **QR code 2**: `.../decrypt.html#k=<key>`, both base64url without padding
+- **key**: 32 random bytes
+- **data**: version byte `0x02` | 16-byte salt | 12-byte IV | AES-256-GCM ciphertext and 16-byte tag; the version byte and salt are authenticated as additional data
+- **Encryption key**: `HKDF-SHA256(ikm = key, salt = PBKDF2-HMAC-SHA256(security code, salt, 600000 iterations, 32 bytes), info = "secret-sharer/v2")`
+- **Plaintext**: raw DEFLATE-compressed UTF-8 text
+- **Security code**: 8 random characters with at least one uppercase letter, lowercase letter, digit and symbol; look-alike characters (`0 O o 1 I l`) are not used
+- **Error correction**: QR codes use level Q (25% of the code can be damaged)
+
+These details are also printed in small type on each part, so the information can be recovered even if this website
+is no longer available.
+
+Documents created before format v2 (QR codes with `#data=` and `#key=`) can still be decrypted.
 
 ## Technologies Used
 
@@ -87,29 +96,31 @@ The website is completely static with no backend, making it transparent and trus
 - Automatic security code generation
 - Real-time QR code generation
 - Prominent display of the security code
-- Downloadable PDF with both QR codes, security code, and instructions
-- Print-optimized layouts
+- Shows how much of the available QR code space your text uses
+- One downloadable PDF per part, with the QR code, security code, and instructions
 
 ### Decryption Page
 - Step-by-step visual progress indicator (3 steps)
 - Mobile-friendly QR code scanning
 - Security code input with validation
 - Clear instructions for non-technical users
-- Error handling with automatic state reset
+- A mistyped security code can simply be corrected; "Start over" clears the scanned parts
 - Copy-to-clipboard functionality
 
 ### Generated PDFs
-- Two-page document with clear separation
+- Two separate files, one per part
+- Sharp vector QR codes
 - Security code prominently displayed on both pages
 - User instructions on each page (including security code entry)
 - Space to note the location of the other document
 - Professional, easy-to-follow layout
 - Neutral language (doesn't assume scanner created the document)
+- Recovery details describing the exact data format
 
 ## Development Setup
 
 ### Prerequisites
-- Node.js (v18 or higher recommended)
+- Node.js 20.19+ or 22.12+ (CI uses Node 24)
 - npm or yarn
 
 ### Installation
@@ -145,18 +156,26 @@ secret_sharer/
 ├── src/
 │   ├── pages/
 │   │   ├── decrypt.ts       # Decryption page logic
+│   │   ├── decryptView.ts   # Decryption page step display
 │   │   └── encrypt.ts       # Encryption page logic
-│   ├── crypto.ts            # Encryption/decryption utilities
+│   ├── secrets.ts           # Encrypting and decrypting secrets (format dispatch)
+│   ├── crypto.ts            # AES-GCM, PBKDF2 and HKDF (format v2)
+│   ├── legacyCrypto.ts      # Decryption of documents created before format v2
+│   ├── securityCode.ts      # Security code generation
 │   ├── compression.ts       # Compression/decompression
-│   ├── qrcode.ts           # QR code generation
-│   ├── pdf.ts              # PDF generation
-│   ├── utils.ts            # Utility functions
-│   ├── serviceWorker.ts    # Service worker for data storage
-│   └── style.css           # Global styles
+│   ├── encoding.ts          # Base64 and byte helpers
+│   ├── links.ts             # QR code links and reading scanned links
+│   ├── storage.ts           # Temporary storage of the first scanned part
+│   ├── qrcode.ts            # QR code generation and preview
+│   ├── pdf.ts               # PDF generation
+│   ├── browserCompat.ts     # Browser feature check
+│   ├── notifications.ts     # Toast notifications
+│   ├── dom.ts               # DOM helpers
+│   └── style.css            # Global styles
+├── public/sw.js            # Removes the service worker used by earlier versions
 ├── index.html              # Landing page
 ├── encrypt.html            # Encryption interface
-├── decrypt.html            # Decryption interface
-└── public/                 # Static assets
+└── decrypt.html            # Decryption interface
 ```
 
 ## Building and Deployment
@@ -171,30 +190,14 @@ This compiles TypeScript and bundles the application into the `dist/` directory.
 
 ### Deploy to GitHub Pages
 
-1. Build the project: `npm run build`
-2. Commit the `dist/` directory
-3. Configure GitHub Pages to serve from the `dist/` folder (or use a GitHub Action)
-
-Alternatively, use the `gh-pages` package:
-
-```bash
-npm install -D gh-pages
-npx gh-pages -d dist
-```
+Every push to `main` is built and deployed by the GitHub Actions workflow in `.github/workflows/deploy.yml`.
 
 ## Browser Compatibility
 
-Requires a modern browser with support for:
-- Web Crypto API (AES-GCM)
-- Compression Streams API
-- Service Workers
-- ES6+ JavaScript
-
-Tested on:
-- Chrome/Edge 90+
-- Firefox 90+
-- Safari 15+
-- Mobile browsers (iOS Safari, Chrome Android)
+Requires a modern browser with support for the Web Crypto API and the Compression Streams API (`deflate-raw`):
+- Chrome/Edge 103+
+- Firefox 113+
+- Safari 16.4+ (including iOS)
 
 ## Privacy & Security Considerations
 
@@ -207,7 +210,7 @@ Tested on:
 
 - Print QR codes immediately after generation
 - Store printed documents in secure, separate locations
-- Delete digital copies of the encrypted data after printing
+- Delete both PDF files after printing; never keep them together on one device or in cloud storage
 - Test the recovery process to ensure both QR codes work
 - Keep printed documents in fire-proof/water-proof containers if possible
 
