@@ -63,6 +63,21 @@
                 Follow the steps below to reveal the information. Both QR codes are required.
               </p>
 
+              <div id="scanner" class="hidden space-y-4">
+                <div class="relative overflow-hidden rounded-lg bg-black">
+                  <video id="scannerVideo" class="w-full max-h-[60vh] object-cover" playsinline muted></video>
+                  <div aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto h-2/3 aspect-square rounded-lg border-4 border-white/80 shadow-[0_0_0_9999px_rgb(0_0_0/0.45)]"></div>
+                </div>
+                <p id="scannerStatus" aria-live="polite" class="text-center text-gray-700"></p>
+                <button
+                  type="button"
+                  data-action="cancel-scan"
+                  class="w-full bg-gray-200 text-gray-800 px-6 py-3 rounded-md font-medium hover:bg-gray-300 transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+
               <div data-step="scan-first" class="space-y-6">
                 <div class="p-6 bg-blue-50 rounded-lg border-2 border-blue-200">
                   <div class="flex items-start space-x-4 mb-4">
@@ -81,6 +96,21 @@
                     <li>Tap the notification to open the website</li>
                     <li>The website will load with the first piece of data</li>
                   </ol>
+                </div>
+
+                <div data-scan-option class="space-y-2">
+                  <button
+                    type="button"
+                    data-action="scan"
+                    class="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition-colors"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Scan with this page instead
+                  </button>
+                  <p class="text-sm text-gray-500 text-center">Use this if your camera app doesn't open this website.</p>
                 </div>
 
                 <div class="flex justify-center py-4">
@@ -127,6 +157,21 @@
                     <li>Point it at the second QR code</li>
                     <li>Tap the notification to access the information</li>
                   </ol>
+                </div>
+
+                <div data-scan-option class="space-y-2">
+                  <button
+                    type="button"
+                    data-action="scan"
+                    class="w-full flex items-center justify-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-md font-medium hover:bg-indigo-700 transition-colors"
+                  >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Scan with this page instead
+                  </button>
+                  <p class="text-sm text-gray-500 text-center">Use this if scanning with your camera app doesn't bring you back to this page.</p>
                 </div>
 
                 <div class="flex justify-center py-4">

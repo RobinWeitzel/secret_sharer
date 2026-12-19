@@ -2,9 +2,10 @@ import { ensureBrowserSupport } from '../browserCompat';
 import { element } from '../dom';
 import { takeHalvesFromLocation } from '../links';
 import { showError } from '../notifications';
-import { decryptSecrets, isComplete, mergeHalves, type Halves } from '../secrets';
+import { decryptSecrets, hasAnyHalf, isComplete, mergeHalves, type Halves } from '../secrets';
 import { SECURITY_CODE_LENGTH } from '../securityCode';
 import { clearHalves, loadHalves, saveHalves } from '../storage';
+import { initCameraScan } from './cameraScan';
 import { resetCodeInput, showCodeError, showCopied, showSecrets, showStep, type Step } from './decryptView';
 
 const WRONG_CODE_MESSAGE =
@@ -24,8 +25,9 @@ function initDecryptPage(): void {
   });
   document.querySelectorAll('[data-action="start-over"]').forEach((button) => button.addEventListener('click', startOver));
   element('copyBtn').addEventListener('click', copySecrets);
-  window.addEventListener('hashchange', receiveHalves);
-  receiveHalves();
+  initCameraScan({ current: () => halves, receive });
+  window.addEventListener('hashchange', receiveFromLocation);
+  receiveFromLocation();
 }
 
 function nextStep({ data, key }: Halves): Step {
@@ -33,11 +35,15 @@ function nextStep({ data, key }: Halves): Step {
   return data || key ? 'scan-second' : 'scan-first';
 }
 
-function receiveHalves(): void {
+function receive(received: Halves): void {
+  halves = mergeHalves(loadHalves(), halves, received);
+  if (hasAnyHalf(halves)) saveHalves(halves);
+  showStep(nextStep(halves));
+}
+
+function receiveFromLocation(): void {
   try {
-    halves = mergeHalves(loadHalves(), halves, takeHalvesFromLocation());
-    if (halves.data || halves.key) saveHalves(halves);
-    showStep(nextStep(halves));
+    receive(takeHalvesFromLocation());
   } catch (error) {
     console.error('Could not read the scanned link:', error);
     showStep('invalid-link');

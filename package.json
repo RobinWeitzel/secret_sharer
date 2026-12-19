@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "jspdf": "^4.2.1",
+    "jsqr": "^1.4.0",
     "qrcode": "^1.5.4"
   }
 }

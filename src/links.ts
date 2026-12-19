@@ -39,11 +39,17 @@ function validate(halves: Halves): Halves {
   return halves;
 }
 
-export function takeHalvesFromLocation(): Halves {
+export function readHalvesFromLink(link: string): Halves {
   try {
-    return validate(parseFragment(window.location.hash));
+    return validate(parseFragment(new URL(link).hash));
   } catch (error) {
     throw new InvalidLinkError('The scanned link could not be read', { cause: error });
+  }
+}
+
+export function takeHalvesFromLocation(): Halves {
+  try {
+    return readHalvesFromLink(window.location.href);
   } finally {
     history.replaceState(null, '', window.location.pathname + window.location.search);
   }

@@ -82,6 +82,7 @@ Documents created before format v2 (QR codes with `#data=` and `#key=`) can stil
 
 ### Libraries
 - **qrcode**: QR code generation
+- **jsQR**: QR code scanning with the device camera (loaded only when used)
 - **jsPDF**: PDF generation for printable documents
 - **Web Crypto API**: Browser-native encryption (AES-256-GCM)
 - **Compression Streams API**: Browser-native gzip compression
@@ -101,7 +102,9 @@ Documents created before format v2 (QR codes with `#data=` and `#key=`) can stil
 
 ### Decryption Page
 - Step-by-step visual progress indicator (3 steps)
-- Mobile-friendly QR code scanning
+- Mobile-friendly QR code scanning with the phone's camera app
+- Optional scanning with the device camera directly in the page, for when a camera app opens links in a different
+  browser and the two parts would otherwise not end up in the same place
 - Security code input with validation
 - Clear instructions for non-technical users
 - A mistyped security code can simply be corrected; "Start over" clears the scanned parts
@@ -155,6 +158,7 @@ The development server will start at `http://localhost:5173` (default Vite port)
 secret_sharer/
 ├── src/
 │   ├── pages/
+│   │   ├── cameraScan.ts    # In-page camera scanning on the decryption page
 │   │   ├── decrypt.ts       # Decryption page logic
 │   │   ├── decryptView.ts   # Decryption page step display
 │   │   └── encrypt.ts       # Encryption page logic
@@ -167,6 +171,7 @@ secret_sharer/
 │   ├── links.ts             # QR code links and reading scanned links
 │   ├── storage.ts           # Temporary storage of the first scanned part
 │   ├── qrcode.ts            # QR code generation and preview
+│   ├── qrScanner.ts         # Camera access and QR code decoding
 │   ├── pdf.ts               # PDF generation
 │   ├── browserCompat.ts     # Browser feature check
 │   ├── notifications.ts     # Toast notifications

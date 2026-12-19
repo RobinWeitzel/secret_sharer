@@ -12,7 +12,10 @@ const PROGRESS: Record<Step, number> = {
 };
 
 const COPY_LABEL = 'Copy to Clipboard';
+const SCANNER_HINT = 'Point the camera at the QR code on the document.';
 const COPIED_FEEDBACK_MS = 2000;
+
+let currentStep: Step = 'scan-first';
 
 function progressState(index: number, position: number): string {
   if (index < position) return 'complete';
@@ -20,6 +23,7 @@ function progressState(index: number, position: number): string {
 }
 
 export function showStep(step: Step): void {
+  currentStep = step;
   document.querySelectorAll<HTMLElement>('[data-step]').forEach((section) => {
     section.classList.toggle('hidden', section.dataset.step !== step);
   });
@@ -48,4 +52,22 @@ export function showCopied(): void {
   const label = element('copyLabel');
   label.textContent = 'Copied!';
   setTimeout(() => (label.textContent = COPY_LABEL), COPIED_FEEDBACK_MS);
+}
+
+export function setScanAvailable(available: boolean): void {
+  document.querySelectorAll('[data-scan-option]').forEach((option) => option.classList.toggle('hidden', !available));
+}
+
+export function setScannerStatus(message: string): void {
+  element('scannerStatus').textContent = message;
+}
+
+export function showScanner(visible: boolean): void {
+  element('scanner').classList.toggle('hidden', !visible);
+  if (visible) {
+    document.querySelectorAll('[data-step]').forEach((section) => section.classList.add('hidden'));
+    setScannerStatus(SCANNER_HINT);
+  } else {
+    showStep(currentStep);
+  }
 }

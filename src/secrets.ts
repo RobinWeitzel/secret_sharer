@@ -10,6 +10,11 @@ export interface Halves {
 
 export type CompleteHalves = Required<Halves>;
 
+export const hasAnyHalf = ({ data, key }: Halves): boolean => Boolean(data || key);
+
+export const addsMissingHalf = (current: Halves, received: Halves): boolean =>
+  Boolean((received.data && !current.data) || (received.key && !current.key));
+
 export const isComplete = (halves: Halves): halves is CompleteHalves => !!halves.data && !!halves.key;
 
 export async function encryptSecrets(secrets: string, code: string): Promise<CompleteHalves> {
