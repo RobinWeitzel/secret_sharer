@@ -79,3 +79,8 @@ export function showScanner(visible: boolean): void {
     showStep(currentStep);
   }
 }
+
+export function showOfflineMode(): void {
+  document.querySelectorAll('[data-online-only]').forEach((section) => section.classList.add('hidden'));
+  document.querySelectorAll('[data-offline-only]').forEach((section) => section.classList.remove('hidden'));
+}

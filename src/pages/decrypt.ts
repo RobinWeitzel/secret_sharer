@@ -6,7 +6,8 @@ import { decryptSecrets, hasAnyHalf, isComplete, mergeHalves, type Halves } from
 import { SECURITY_CODE_LENGTH } from '../securityCode';
 import { clearHalves, loadHalves, saveHalves } from '../storage';
 import { initCameraScan } from './cameraScan';
-import { hideSecrets, resetCodeInput, showCodeError, showCopied, showSecrets, showStep, type Step } from './decryptView';
+import { initLinkInput } from './linkInput';
+import { hideSecrets, resetCodeInput, showOfflineMode, showCodeError, showCopied, showSecrets, showStep, type Step } from './decryptView';
 
 const WRONG_CODE_MESSAGE =
   'That security code did not work. Please check it carefully - upper and lower case letters matter - and try again. ' +
@@ -27,7 +28,10 @@ function initDecryptPage(): void {
   element('copyBtn').addEventListener('click', copySecrets);
   document.querySelectorAll('[data-action="hide-secrets"]').forEach((button) => button.addEventListener('click', hideSecrets));
   window.addEventListener('pagehide', hideSecrets);
-  initCameraScan({ current: () => halves, receive });
+  if (import.meta.env.MODE === 'offline') showOfflineMode();
+  const handlers = { current: () => halves, receive };
+  initCameraScan(handlers);
+  initLinkInput(handlers);
   window.addEventListener('hashchange', receiveFromLocation);
   receiveFromLocation();
 }

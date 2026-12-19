@@ -1,17 +1,8 @@
 import { element } from '../dom';
-import { readHalvesFromLink } from '../links';
 import { showError } from '../notifications';
 import { isCameraAvailable, scanQRCode } from '../qrScanner';
-import { addsMissingHalf, hasAnyHalf, type Halves } from '../secrets';
 import { setScanAvailable, setScannerStatus, showScanner } from './decryptView';
-
-export interface CameraScanHandlers {
-  current: () => Halves;
-  receive: (received: Halves) => void;
-}
-
-const NOT_A_DOCUMENT = 'This QR code does not belong to a Secret Sharer document. Please scan the QR code on the document.';
-const SAME_PART = 'This part was already scanned. Please scan the QR code on the other part of the document.';
+import { checkScannedLink, type HalfHandlers } from './scannedLink';
 
 const CAMERA_ERRORS: Record<string, string> = {
   NotAllowedError: "Camera access was blocked. Allow camera access in your browser's settings, or use your phone's camera app.",
@@ -21,24 +12,13 @@ const CAMERA_ERRORS: Record<string, string> = {
 
 let activeScan: AbortController | null = null;
 
-function readScannedHalves(text: string): Halves | null {
-  try {
-    return readHalvesFromLink(text);
-  } catch {
-    return null;
+function acceptScannedText(text: string, handlers: HalfHandlers): boolean {
+  const result = checkScannedLink(text, handlers.current());
+  if ('problem' in result) {
+    setScannerStatus(result.problem);
+    return false;
   }
-}
-
-function rejectScan(message: string): false {
-  setScannerStatus(message);
-  return false;
-}
-
-function acceptScannedText(text: string, handlers: CameraScanHandlers): boolean {
-  const received = readScannedHalves(text);
-  if (!received || !hasAnyHalf(received)) return rejectScan(NOT_A_DOCUMENT);
-  if (!addsMissingHalf(handlers.current(), received)) return rejectScan(SAME_PART);
-  handlers.receive(received);
+  handlers.receive(result.halves);
   return true;
 }
 
@@ -47,7 +27,7 @@ function cameraErrorMessage(error: unknown): string {
   return CAMERA_ERRORS[name] ?? "The camera could not be started. Please use your phone's camera app instead.";
 }
 
-async function startScan(handlers: CameraScanHandlers): Promise<void> {
+async function startScan(handlers: HalfHandlers): Promise<void> {
   if (activeScan) return;
   const scan = new AbortController();
   activeScan = scan;
@@ -67,7 +47,7 @@ async function startScan(handlers: CameraScanHandlers): Promise<void> {
 
 const stopScan = (): void => activeScan?.abort();
 
-export function initCameraScan(handlers: CameraScanHandlers): void {
+export function initCameraScan(handlers: HalfHandlers): void {
   setScanAvailable(isCameraAvailable());
   document.querySelectorAll('[data-action="scan"]').forEach((button) => {
     button.addEventListener('click', () => void startScan(handlers));

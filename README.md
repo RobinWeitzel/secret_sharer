@@ -70,6 +70,15 @@ from browser history.
 These details are also printed in small type on each part, so the information can be recovered even if this website
 is no longer available.
 
+### Offline recovery page
+
+`npm run build` also creates `secret-sharer-offline.html`: the decrypt page as one self-contained file with no external
+resources, which can be downloaded from the encrypt page. It contains no secrets, so it can be kept with the documents,
+for example on a USB stick, and decrypts them without an internet connection or this website. Because a phone's camera
+app cannot open a local file, the offline page reads the QR codes with the device camera in the page, or from pasted
+links. Opening local HTML files works best on a computer; phones often can't open them in a browser. Its Content
+Security Policy allows exactly its inlined script by hash, and the build fails if the script is not inlined.
+
 Older documents can still be decrypted:
 - **Format v2** (version byte `0x02`) uses SHA-256 instead of SHA-512, with a 32-byte PBKDF2 output and `info = "secret-sharer/v2"`
 - **Before format v2**: QR codes with `#data=` and `#key=`
@@ -110,6 +119,7 @@ build.
 - Mobile-friendly QR code scanning with the phone's camera app
 - Optional scanning with the device camera directly in the page, for when a camera app opens links in a different
   browser and the two parts would otherwise not end up in the same place
+- Option to paste the link from a QR code instead of scanning it
 - Security code input with validation
 - Clear instructions for non-technical users
 - A mistyped security code can simply be corrected; "Start over" clears the scanned parts
@@ -170,6 +180,9 @@ secret_sharer/
 │   │   ├── cameraScan.ts    # In-page camera scanning on the decryption page
 │   │   ├── decrypt.ts       # Decryption page logic
 │   │   ├── decryptView.ts   # Decryption page step display
+│   │   ├── home.ts          # Landing page (clears expired scanned data)
+│   │   ├── linkInput.ts     # Pasting a link instead of scanning
+│   │   ├── scannedLink.ts   # Checking scanned or pasted links
 │   │   └── encrypt.ts       # Encryption page logic
 │   ├── secrets.ts           # Encrypting and decrypting secrets (format dispatch)
 │   ├── crypto.ts            # AES-GCM, PBKDF2 and HKDF (formats v2 and v3)
@@ -201,11 +214,12 @@ secret_sharer/
 npm run build
 ```
 
-This compiles TypeScript and bundles the application into the `dist/` directory.
+This type-checks the code and bundles the website and the offline recovery page into the `dist/` directory.
 
 ### Deploy to GitHub Pages
 
-Every push to `main` is built and deployed by the GitHub Actions workflow in `.github/workflows/deploy.yml`.
+Every push to `main` is tested, built and deployed by the GitHub Actions workflow in `.github/workflows/deploy.yml`.
+The actions it uses are pinned to the commits of specific releases.
 
 ## Browser Compatibility
 
@@ -228,6 +242,7 @@ Requires a modern browser with support for the Web Crypto API and the Compressio
 - Delete both PDF files after printing; never keep them together on one device or in cloud storage
 - Test the recovery process to ensure both QR codes work
 - Keep printed documents in fire-proof/water-proof containers if possible
+- Keep a copy of the offline recovery page with the documents, in case this website is no longer available
 
 ## License
 
